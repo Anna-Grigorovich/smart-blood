@@ -31,15 +31,20 @@ describe("extractedBiomarkerSchema", () => {
   it("rejects missing required fields", () => {
     expect(extractedBiomarkerSchema.safeParse({ ...valid, name: undefined }).success).toBe(false);
     expect(extractedBiomarkerSchema.safeParse({ ...valid, value: undefined }).success).toBe(false);
-    expect(extractedBiomarkerSchema.safeParse({ ...valid, unit: undefined }).success).toBe(false);
     expect(extractedBiomarkerSchema.safeParse({ ...valid, confidence: undefined }).success).toBe(
       false,
     );
   });
 
-  it("rejects empty string name or unit", () => {
+  it("rejects empty name", () => {
     expect(extractedBiomarkerSchema.safeParse({ ...valid, name: "" }).success).toBe(false);
-    expect(extractedBiomarkerSchema.safeParse({ ...valid, unit: "" }).success).toBe(false);
+  });
+
+  it("normalizes missing/empty unit to em-dash", () => {
+    expect(extractedBiomarkerSchema.parse({ ...valid, unit: "" }).unit).toBe("—");
+    expect(extractedBiomarkerSchema.parse({ ...valid, unit: "   " }).unit).toBe("—");
+    expect(extractedBiomarkerSchema.parse({ ...valid, unit: null }).unit).toBe("—");
+    expect(extractedBiomarkerSchema.parse({ ...valid, unit: undefined }).unit).toBe("—");
   });
 
   it("rejects non-finite values", () => {

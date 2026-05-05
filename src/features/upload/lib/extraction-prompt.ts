@@ -65,7 +65,7 @@ export const EXTRACTION_PROMPT = `You are reading a clinical blood test report.
 Extract every biomarker measurement you can find. For each measurement provide:
 - name: canonical English name (e.g. "Hemoglobin" not "HGB" or "Hb"; "Low-Density Lipoprotein" not "LDL-C")
 - value: the numeric measurement
-- unit: the unit string EXACTLY as printed on the report — do not convert units
+- unit: the unit string EXACTLY as printed on the report — do not convert units. If the report shows no unit (e.g. ratios, indices, ordinal scores), use the em-dash "—".
 - referenceMin / referenceMax: the printed reference range, or null if absent
 - confidence:
     - "high" — name, value, and unit are clearly visible and unambiguous

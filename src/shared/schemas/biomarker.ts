@@ -25,10 +25,20 @@ export const biomarkerSchema = z.object({
   userVerified: z.boolean(),
 });
 
+// Some biomarkers (ratios, indices) genuinely have no printed unit — accept
+// missing/empty/null and normalize to em-dash so the UI has something to show.
+const unitField = z
+  .union([z.string(), z.null(), z.undefined()])
+  .transform((v) => {
+    if (v === null || v === undefined) return "—";
+    const trimmed = v.trim();
+    return trimmed.length === 0 ? "—" : trimmed;
+  });
+
 export const extractedBiomarkerSchema = z.object({
   name: z.string().trim().min(1),
   value: finiteNumber,
-  unit: z.string().trim().min(1),
+  unit: unitField,
   referenceMin: nullableFiniteNumber,
   referenceMax: nullableFiniteNumber,
   confidence: biomarkerConfidenceSchema,
