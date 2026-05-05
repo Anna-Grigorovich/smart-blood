@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AlertCircle, Trash2 } from "lucide-react";
 import { EditableCell } from "@/features/review/components/editable-cell";
+import { ReferenceRangeCell } from "@/features/review/components/reference-range-cell";
 import { StatusPill } from "@/features/review/components/status-pill";
 import { computeStatus } from "@/shared/lib/biomarker-status";
 import { bloodTestRepository } from "@/shared/storage/blood-test-repository";
@@ -57,14 +58,12 @@ export function BiomarkerRow({ biomarker }: BiomarkerRowProps) {
     void persistField({ unit: next.trim() });
   };
 
-  const handleMin = (next: string) => {
-    const parsed = parseOptionalNumber(next);
+  const handleMin = (parsed: number | undefined) => {
     if (parsed === biomarker.referenceMin) return;
     void persistField({ referenceMin: parsed });
   };
 
-  const handleMax = (next: string) => {
-    const parsed = parseOptionalNumber(next);
+  const handleMax = (parsed: number | undefined) => {
     if (parsed === biomarker.referenceMax) return;
     void persistField({ referenceMax: parsed });
   };
@@ -103,28 +102,15 @@ export function BiomarkerRow({ biomarker }: BiomarkerRowProps) {
         />
       </td>
       <td className="py-2 font-mono text-sm tabular-nums">
-        <div className="flex items-center gap-1">
-          <EditableCell
-            value={biomarker.referenceMin?.toString() ?? ""}
-            onCommit={handleMin}
-            ariaLabel="Reference minimum"
-            type="number"
-            align="right"
-            placeholder="min"
-          />
-          <span className="text-muted-foreground">–</span>
-          <EditableCell
-            value={biomarker.referenceMax?.toString() ?? ""}
-            onCommit={handleMax}
-            ariaLabel="Reference maximum"
-            type="number"
-            align="right"
-            placeholder="max"
-          />
-        </div>
+        <ReferenceRangeCell
+          min={biomarker.referenceMin}
+          max={biomarker.referenceMax}
+          onCommitMin={handleMin}
+          onCommitMax={handleMax}
+        />
       </td>
       <td className="py-2">
-        <StatusPill status={biomarker.status} />
+        {biomarker.status !== "unknown" ? <StatusPill status={biomarker.status} /> : null}
       </td>
       <td className="py-2">
         {showConfidenceWarning ? (

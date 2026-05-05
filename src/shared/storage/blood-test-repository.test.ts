@@ -61,4 +61,45 @@ describe("bloodTestRepository", () => {
     const fetched = await bloodTestRepository.getById(test.id);
     expect(fetched?.notes).toBe("fasting");
   });
+
+  it("adds a biomarker to an existing test and finds it via getBiomarkersForTest", async () => {
+    const test = makeTest("t4");
+    await bloodTestRepository.create(test);
+
+    const added = await bloodTestRepository.addBiomarker(makeBiomarker(test.id, "b-new"));
+    expect(added.id).toBe("b-new");
+
+    const biomarkers = await bloodTestRepository.getBiomarkersForTest(test.id);
+    expect(biomarkers).toHaveLength(1);
+    expect(biomarkers[0].id).toBe("b-new");
+  });
+
+  it("deletes a single biomarker without touching the parent test", async () => {
+    const test = makeTest("t5");
+    await bloodTestRepository.create(test, [
+      makeBiomarker(test.id, "keep"),
+      makeBiomarker(test.id, "drop"),
+    ]);
+
+    await bloodTestRepository.deleteBiomarker("drop");
+
+    const remaining = await bloodTestRepository.getBiomarkersForTest(test.id);
+    expect(remaining).toHaveLength(1);
+    expect(remaining[0].id).toBe("keep");
+    expect(await bloodTestRepository.getById(test.id)).toBeDefined();
+  });
+
+  it("updates a biomarker patch (recomputed status persists)", async () => {
+    const test = makeTest("t6");
+    await bloodTestRepository.create(test, [makeBiomarker(test.id, "b")]);
+    await bloodTestRepository.updateBiomarker("b", {
+      value: 200,
+      status: "high",
+      userVerified: true,
+    });
+    const [b] = await bloodTestRepository.getBiomarkersForTest(test.id);
+    expect(b.value).toBe(200);
+    expect(b.status).toBe("high");
+    expect(b.userVerified).toBe(true);
+  });
 });
