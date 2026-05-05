@@ -54,6 +54,19 @@ describe("bloodTestRepository", () => {
     expect(await bloodTestRepository.getBiomarkersForTest(test.id)).toHaveLength(0);
   });
 
+  it("cascade delete leaves other tests' biomarkers untouched", async () => {
+    const a = makeTest("ta");
+    const b = makeTest("tb");
+    await bloodTestRepository.create(a, [makeBiomarker(a.id, "ba")]);
+    await bloodTestRepository.create(b, [makeBiomarker(b.id, "bb1"), makeBiomarker(b.id, "bb2")]);
+
+    await bloodTestRepository.delete(a.id);
+
+    expect(await bloodTestRepository.getById(b.id)).toBeDefined();
+    expect(await bloodTestRepository.getBiomarkersForTest(b.id)).toHaveLength(2);
+    expect(await bloodTestRepository.getAllBiomarkers()).toHaveLength(2);
+  });
+
   it("updates a test patch", async () => {
     const test = makeTest("t3");
     await bloodTestRepository.create(test);

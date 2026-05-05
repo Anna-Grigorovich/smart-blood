@@ -51,3 +51,18 @@ export const useReviewSession = create<ReviewSessionState>((set) => ({
   bumpSaving: (delta) => set((state) => ({ saving: Math.max(0, state.saving + delta) })),
   reset: () => set({ pending: {}, saving: 0 }),
 }));
+
+export type HistorySort = "newest" | "oldest";
+
+interface HistoryPreferencesState {
+  sort: HistorySort;
+  setSort: (sort: HistorySort) => void;
+  toggleSort: () => void;
+}
+
+export const useHistoryPreferences = create<HistoryPreferencesState>((set) => ({
+  sort: "newest",
+  setSort: (sort) => set({ sort }),
+  toggleSort: () =>
+    set((state) => ({ sort: state.sort === "newest" ? "oldest" : "newest" })),
+}));

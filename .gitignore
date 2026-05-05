@@ -50,3 +50,6 @@ next-env.d.ts
 .idea
 .vscode/*
 !.vscode/extensions.json
+
+# Stray nested workspace dir created by some IDE tooling — not part of the project
+/smart-blood/
