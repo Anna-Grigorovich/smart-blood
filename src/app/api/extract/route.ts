@@ -35,6 +35,12 @@ function mapGeminiError(cause: GeminiErrorCause): { status: number; error: strin
         error:
           "Gemini quota exceeded. Wait a minute and retry, or check your billing/plan at https://ai.google.dev.",
       };
+    case "GEMINI_OVERLOADED":
+      return {
+        status: 503,
+        error:
+          "Gemini is temporarily overloaded. This is on Google's side — wait 30–60 seconds and try again.",
+      };
     case "GEMINI_FAILURE":
     default:
       return {

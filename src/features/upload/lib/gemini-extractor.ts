@@ -18,7 +18,8 @@ export interface GeminiExtractionResult {
 export type GeminiErrorCause =
   | "GEMINI_FAILURE"
   | "GEMINI_INVALID_OUTPUT"
-  | "GEMINI_QUOTA_EXCEEDED";
+  | "GEMINI_QUOTA_EXCEEDED"
+  | "GEMINI_OVERLOADED";
 
 export class GeminiExtractionError extends Error {
   constructor(
@@ -68,11 +69,12 @@ export async function extractBiomarkersWithGemini(params: {
   } catch (err) {
     const detail = err instanceof Error ? err.message : String(err);
     const isQuota = /\b429\b|quota|rate limit/i.test(detail);
-    throw new GeminiExtractionError(
-      "Gemini API call failed",
-      isQuota ? "GEMINI_QUOTA_EXCEEDED" : "GEMINI_FAILURE",
-      detail,
-    );
+    const isOverloaded =
+      /\b503\b|service unavailable|high demand|overloaded|unavailable/i.test(detail);
+    let cause: GeminiErrorCause = "GEMINI_FAILURE";
+    if (isQuota) cause = "GEMINI_QUOTA_EXCEEDED";
+    else if (isOverloaded) cause = "GEMINI_OVERLOADED";
+    throw new GeminiExtractionError("Gemini API call failed", cause, detail);
   }
 
   let parsed: unknown;
