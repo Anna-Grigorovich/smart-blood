@@ -1,8 +1,18 @@
+import { PageHeader } from "@/shared/ui/custom/page-header";
+import { EmptyState } from "@/shared/ui/custom/empty-state";
+
 export default function ChatPage() {
   return (
-    <section className="space-y-2">
-      <h1 className="text-2xl font-semibold tracking-tight">Chat</h1>
-      <p className="text-muted-foreground">Coming soon.</p>
-    </section>
+    <>
+      <PageHeader
+        eyebrow="Conversation"
+        title="Ask about your results"
+        subtitle="Chat with an assistant that has the context of your latest biomarkers. Informational only — never a substitute for a clinician."
+      />
+      <EmptyState
+        title="Chat is being wired up"
+        description="The streaming Gemini conversation, with your biomarkers as context and a visible medical disclaimer, arrives in a later phase."
+      />
+    </>
   );
 }
