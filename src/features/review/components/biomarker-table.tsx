@@ -41,19 +41,19 @@ export function BiomarkerTable({ testId, biomarkers }: BiomarkerTableProps) {
           <ColumnLayout />
           <thead>
             <tr className="text-caption text-[0.7rem] uppercase tracking-[0.1em] text-muted-foreground">
-              <th className="px-2 py-3 font-medium">Name</th>
+              <th className="py-3 pl-6 pr-2 font-medium">Name</th>
               <th className="px-2 py-3 text-right font-medium">Value</th>
               <th className="px-2 py-3 font-medium">Unit</th>
               <th className="px-2 py-3 font-medium">Reference</th>
               <th className="px-2 py-3 font-medium">Status</th>
               <th className="px-2 py-3 font-medium">Confidence</th>
-              <th className="px-2 py-3 text-right font-medium" aria-label="Actions" />
+              <th className="py-3 pl-2 pr-6 text-right font-medium" aria-label="Actions" />
             </tr>
           </thead>
           <tbody>
             {biomarkers.length === 0 && !drafting ? (
               <tr>
-                <td colSpan={7} className="px-2 py-12 text-center">
+                <td colSpan={7} className="px-6 py-12 text-center">
                   <p className="text-body text-muted-foreground">
                     No biomarkers yet — use the button below to add your first one.
                   </p>
