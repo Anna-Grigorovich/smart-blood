@@ -3,7 +3,7 @@ import { extractedBiomarkerSchema, type ExtractedBiomarker } from "@/shared/sche
 import { z } from "zod";
 import { EXTRACTION_PROMPT, GEMINI_RESPONSE_SCHEMA } from "./extraction-prompt";
 
-const GEMINI_MODEL = "gemini-2.0-flash";
+const GEMINI_MODEL = "gemini-2.5-flash";
 
 const geminiRawResponseSchema = z.object({
   testDate: z.union([z.string(), z.null()]).optional().default(null),
@@ -15,10 +15,15 @@ export interface GeminiExtractionResult {
   testDate: string | null;
 }
 
+export type GeminiErrorCause =
+  | "GEMINI_FAILURE"
+  | "GEMINI_INVALID_OUTPUT"
+  | "GEMINI_QUOTA_EXCEEDED";
+
 export class GeminiExtractionError extends Error {
   constructor(
     message: string,
-    readonly cause: "GEMINI_FAILURE" | "GEMINI_INVALID_OUTPUT",
+    readonly cause: GeminiErrorCause,
     readonly detail?: unknown,
   ) {
     super(message);
@@ -61,10 +66,12 @@ export async function extractBiomarkersWithGemini(params: {
     ]);
     rawText = result.response.text();
   } catch (err) {
+    const detail = err instanceof Error ? err.message : String(err);
+    const isQuota = /\b429\b|quota|rate limit/i.test(detail);
     throw new GeminiExtractionError(
       "Gemini API call failed",
-      "GEMINI_FAILURE",
-      err instanceof Error ? err.message : String(err),
+      isQuota ? "GEMINI_QUOTA_EXCEEDED" : "GEMINI_FAILURE",
+      detail,
     );
   }
 

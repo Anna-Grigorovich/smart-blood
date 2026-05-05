@@ -31,7 +31,7 @@ Get a free Gemini API key at <https://aistudio.google.com/app/apikey>.
 - **Tailwind CSS v4** + **shadcn/ui**
 - **Zustand** for UI state, **Dexie.js** (IndexedDB) for persistence
 - **Recharts** for biomarker time-series
-- **Google Gemini 2.0 Flash** (`@google/generative-ai`) for both extraction and chat
+- **Google Gemini 2.5 Flash** (`@google/generative-ai`) for both extraction and chat
 - **zod** for validation, **react-dropzone** for upload, **date-fns** for dates, **react-markdown** for chat rendering
 - **Vitest** + **@testing-library/react** for tests
 - Deploy: **Vercel**
@@ -67,7 +67,7 @@ The foundation in this commit is intentionally a skeleton. The features themselv
 
 ## AI Usage Note
 
-Smart Blood uses **Google Gemini 2.0 Flash** for two distinct tasks:
+Smart Blood uses **Google Gemini 2.5 Flash** for two distinct tasks:
 
 1. **Biomarker extraction** — multimodal: the user's PDF / image / CSV is sent to a server-side route, which prompts Gemini to return a strict JSON shape validated by zod. Confidence per field is requested explicitly and surfaced in the UI.
 2. **Chat** — the user's biomarkers (with units and reference ranges) are passed as system context, and Gemini streams an answer in markdown. A medical-safety system prompt and a visible disclaimer are always present.

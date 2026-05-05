@@ -12,7 +12,7 @@ Evaluated on: product completeness, UX quality, technical design, integration re
 - Tailwind CSS + shadcn/ui
 - Zustand (state), Dexie.js (IndexedDB persistence)
 - Recharts (charts)
-- Google Gemini 2.0 Flash via `@google/generative-ai` (extraction AND chat — single provider)
+- Google Gemini 2.5 Flash via `@google/generative-ai` (extraction AND chat — single provider)
 - zod (validation), react-dropzone, date-fns, react-markdown
 - Vitest + @testing-library/react (tests)
 - Deploy: Vercel

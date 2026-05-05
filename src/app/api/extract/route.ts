@@ -1,5 +1,9 @@
 import type { NextRequest } from "next/server";
-import { extractBiomarkersWithGemini, GeminiExtractionError } from "@/features/upload/lib/gemini-extractor";
+import {
+  extractBiomarkersWithGemini,
+  GeminiExtractionError,
+  type GeminiErrorCause,
+} from "@/features/upload/lib/gemini-extractor";
 import { parseBiomarkerCsv } from "@/features/upload/lib/csv-parser";
 import { classifyFile, validateFile } from "@/features/upload/lib/file-validation";
 import {
@@ -16,6 +20,28 @@ interface ApiError {
 
 function errorResponse(status: number, body: ApiError) {
   return Response.json(body, { status });
+}
+
+function mapGeminiError(cause: GeminiErrorCause): { status: number; error: string } {
+  switch (cause) {
+    case "GEMINI_INVALID_OUTPUT":
+      return {
+        status: 422,
+        error: "The AI returned a response we couldn't parse. Try again, or use a clearer file.",
+      };
+    case "GEMINI_QUOTA_EXCEEDED":
+      return {
+        status: 429,
+        error:
+          "Gemini quota exceeded. Wait a minute and retry, or check your billing/plan at https://ai.google.dev.",
+      };
+    case "GEMINI_FAILURE":
+    default:
+      return {
+        status: 500,
+        error: "We couldn't reach the AI extraction service. Check your API key and try again.",
+      };
+  }
 }
 
 export async function POST(request: NextRequest) {
@@ -106,15 +132,11 @@ export async function POST(request: NextRequest) {
     return Response.json(extractionResponseSchema.parse(response));
   } catch (err) {
     if (err instanceof GeminiExtractionError) {
-      const status = err.cause === "GEMINI_INVALID_OUTPUT" ? 422 : 500;
-      return errorResponse(status, {
-        code: err.cause,
-        error:
-          err.cause === "GEMINI_INVALID_OUTPUT"
-            ? "The AI returned a response we couldn't parse. Try again, or use a clearer file."
-            : "We couldn't reach the AI extraction service. Check your API key and try again.",
-      });
+      console.error("[extract]", err.cause, err.message, err.detail);
+      const { status, error } = mapGeminiError(err.cause);
+      return errorResponse(status, { code: err.cause, error });
     }
+    console.error("[extract] unexpected error", err);
     return errorResponse(500, {
       code: "INTERNAL_ERROR",
       error: "Unexpected error during extraction.",
