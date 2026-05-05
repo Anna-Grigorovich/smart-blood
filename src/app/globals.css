@@ -243,6 +243,43 @@
     font-feature-settings: "tnum", "zero", "ss01";
   }
 
+  /* Hide native spinner controls on number inputs — inline editing requires
+     the input to look identical to the static cell text it replaces. */
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
+  /* In-place editable cell input. Looks identical to the static cell text
+     until focused — only then does a soft accent ring appear. Inherits
+     font/size from the parent <td> so font-mono cells get mono inputs and
+     font-sans cells get sans inputs without per-cell wiring. */
+  .editable-input {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    outline: 0;
+    width: 100%;
+    height: 2rem;
+    padding: 0 0.5rem;
+    border-radius: 0.125rem;
+    transition: box-shadow 150ms var(--ease-editorial);
+  }
+  .editable-input:focus,
+  .editable-input:focus-visible {
+    box-shadow: 0 0 0 2px color-mix(in oklch, var(--accent) 35%, transparent);
+  }
+  .editable-input::placeholder {
+    color: var(--muted-foreground);
+    opacity: 0.5;
+  }
+
   /* Caption helper (small uppercase tracked-out sans, used in nav etc.) */
   .text-caption {
     text-transform: uppercase;

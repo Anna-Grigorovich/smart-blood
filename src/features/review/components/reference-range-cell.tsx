@@ -94,7 +94,7 @@ export function ReferenceRangeCell({
           onKeyDown={handleKeyDown}
           aria-label="Reference minimum"
           placeholder="min"
-          className="h-8 w-20 rounded-sm border border-border bg-background px-2 text-right tabular-nums outline-none focus:border-foreground/40 focus:ring-1 focus:ring-foreground/10"
+          className="editable-input w-20 text-right tabular-nums"
         />
         <span className="text-muted-foreground">–</span>
         <input
@@ -109,7 +109,7 @@ export function ReferenceRangeCell({
           onKeyDown={handleKeyDown}
           aria-label="Reference maximum"
           placeholder="max"
-          className="h-8 w-20 rounded-sm border border-border bg-background px-2 text-right tabular-nums outline-none focus:border-foreground/40 focus:ring-1 focus:ring-foreground/10"
+          className="editable-input w-20 text-right tabular-nums"
         />
       </div>
     );

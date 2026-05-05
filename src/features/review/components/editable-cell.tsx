@@ -91,8 +91,7 @@ export function EditableCell({
         inputMode={type === "number" ? "decimal" : undefined}
         step={type === "number" ? "any" : undefined}
         className={cn(
-          "h-8 w-full rounded-sm border border-border bg-background px-2 outline-none",
-          "focus:border-foreground/40 focus:ring-1 focus:ring-foreground/10",
+          "editable-input",
           align === "right" && "text-right",
           className,
         )}
@@ -112,7 +111,7 @@ export function EditableCell({
         className,
       )}
     >
-      {value || placeholder || "—"}
+      {value || "—"}
     </button>
   );
 }
