@@ -4,33 +4,51 @@ export const biomarkerStatusSchema = z.enum(["normal", "high", "low", "unknown"]
 
 export const biomarkerConfidenceSchema = z.enum(["high", "medium", "low"]);
 
+export const sourceFileTypeSchema = z.enum(["pdf", "image", "csv"]);
+
+const finiteNumber = z.number().refine(Number.isFinite, "Must be finite");
+
+const nullableFiniteNumber = z
+  .union([finiteNumber, z.null()])
+  .transform((v) => (v === null ? null : v));
+
 export const biomarkerSchema = z.object({
   id: z.string().min(1),
   testId: z.string().min(1),
   name: z.string().min(1),
-  value: z.number().finite(),
+  value: finiteNumber,
   unit: z.string().min(1),
-  referenceMin: z.number().finite().optional(),
-  referenceMax: z.number().finite().optional(),
+  referenceMin: finiteNumber.optional(),
+  referenceMax: finiteNumber.optional(),
   status: biomarkerStatusSchema,
   confidence: biomarkerConfidenceSchema,
   userVerified: z.boolean(),
 });
 
 export const extractedBiomarkerSchema = z.object({
-  name: z.string().min(1),
-  value: z.number().finite(),
-  unit: z.string().min(1),
-  referenceMin: z.number().finite().optional(),
-  referenceMax: z.number().finite().optional(),
+  name: z.string().trim().min(1),
+  value: finiteNumber,
+  unit: z.string().trim().min(1),
+  referenceMin: nullableFiniteNumber,
+  referenceMax: nullableFiniteNumber,
   confidence: biomarkerConfidenceSchema,
 });
 
-export const extractionResultSchema = z.object({
-  testDate: z.string().optional(),
+export const extractionResponseSchema = z.object({
   biomarkers: z.array(extractedBiomarkerSchema),
+  testDate: z
+    .union([z.string().min(1), z.null()])
+    .transform((v) => (v === null || v === undefined ? null : v)),
+  sourceFileType: sourceFileTypeSchema,
+  warnings: z.array(z.string()),
+});
+
+export const errorResponseSchema = z.object({
+  error: z.string(),
+  code: z.string(),
 });
 
 export type BiomarkerInput = z.infer<typeof biomarkerSchema>;
 export type ExtractedBiomarker = z.infer<typeof extractedBiomarkerSchema>;
-export type ExtractionResult = z.infer<typeof extractionResultSchema>;
+export type ExtractionResponse = z.infer<typeof extractionResponseSchema>;
+export type ErrorResponse = z.infer<typeof errorResponseSchema>;

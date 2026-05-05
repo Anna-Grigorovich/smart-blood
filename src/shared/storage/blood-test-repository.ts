@@ -33,8 +33,17 @@ export const bloodTestRepository = {
     return db.biomarkers.where("testId").equals(testId).toArray();
   },
 
+  async addBiomarker(biomarker: Biomarker): Promise<Biomarker> {
+    await db.biomarkers.add(biomarker);
+    return biomarker;
+  },
+
   async updateBiomarker(id: string, patch: Partial<Biomarker>): Promise<void> {
     await db.biomarkers.update(id, patch);
+  },
+
+  async deleteBiomarker(id: string): Promise<void> {
+    await db.biomarkers.delete(id);
   },
 
   async getBiomarkersByName(name: string): Promise<Biomarker[]> {
