@@ -116,7 +116,7 @@ export function DraftBiomarkerRow({ testId, onDismiss }: DraftBiomarkerRowProps)
   return (
     <tr
       ref={rowRef}
-      className="border-t border-border bg-accent/[0.04] align-top transition-colors hover:bg-accent/[0.07]"
+      className="align-top transition-colors [&>td]:border-t [&>td]:border-border [&>td]:bg-accent/[0.04] [&:hover>td]:bg-accent/[0.07]"
       aria-label="New biomarker draft row"
     >
       <td className="py-2">
@@ -156,7 +156,7 @@ export function DraftBiomarkerRow({ testId, onDismiss }: DraftBiomarkerRowProps)
         />
       </td>
       <td className="py-2 font-mono text-sm tabular-nums">
-        <div className="flex items-center gap-1">
+        <div className="flex w-full items-center gap-1.5">
           <input
             type="number"
             inputMode="decimal"
@@ -166,9 +166,9 @@ export function DraftBiomarkerRow({ testId, onDismiss }: DraftBiomarkerRowProps)
             onKeyDown={handleKeyDown}
             aria-label="Reference minimum"
             placeholder="min"
-            className="editable-input w-20 text-right"
+            className="editable-input min-w-0 flex-1 text-right"
           />
-          <span className="text-muted-foreground">–</span>
+          <span className="shrink-0 text-muted-foreground">–</span>
           <input
             type="number"
             inputMode="decimal"
@@ -178,7 +178,7 @@ export function DraftBiomarkerRow({ testId, onDismiss }: DraftBiomarkerRowProps)
             onKeyDown={handleKeyDown}
             aria-label="Reference maximum"
             placeholder="max"
-            className="editable-input w-20 text-right"
+            className="editable-input min-w-0 flex-1 text-right"
           />
         </div>
       </td>

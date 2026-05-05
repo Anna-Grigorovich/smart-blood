@@ -80,7 +80,7 @@ export function ReferenceRangeCell({
 
   if (editing) {
     return (
-      <div ref={wrapRef} className="flex items-center gap-1">
+      <div ref={wrapRef} className="flex w-full items-center gap-1.5">
         <input
           ref={minInputRef}
           type="number"
@@ -94,9 +94,9 @@ export function ReferenceRangeCell({
           onKeyDown={handleKeyDown}
           aria-label="Reference minimum"
           placeholder="min"
-          className="editable-input w-20 text-right tabular-nums"
+          className="editable-input min-w-0 flex-1 text-right tabular-nums"
         />
-        <span className="text-muted-foreground">–</span>
+        <span className="shrink-0 text-muted-foreground">–</span>
         <input
           type="number"
           inputMode="decimal"
@@ -109,7 +109,7 @@ export function ReferenceRangeCell({
           onKeyDown={handleKeyDown}
           aria-label="Reference maximum"
           placeholder="max"
-          className="editable-input w-20 text-right tabular-nums"
+          className="editable-input min-w-0 flex-1 text-right tabular-nums"
         />
       </div>
     );

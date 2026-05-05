@@ -37,7 +37,7 @@ export function BiomarkerTable({ testId, biomarkers }: BiomarkerTableProps) {
   return (
     <div className="space-y-4">
       <div className="overflow-x-auto rounded-md border border-border bg-surface">
-        <table className="w-full table-fixed text-left">
+        <table className="w-full table-fixed border-collapse text-left">
           <ColumnLayout />
           <thead>
             <tr className="text-caption text-[0.7rem] uppercase tracking-[0.1em] text-muted-foreground">

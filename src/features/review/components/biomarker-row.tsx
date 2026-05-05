@@ -77,7 +77,7 @@ export function BiomarkerRow({ biomarker }: BiomarkerRowProps) {
     (biomarker.confidence === "medium" || biomarker.confidence === "low");
 
   return (
-    <tr className="border-t border-border align-top transition-colors hover:bg-muted/40">
+    <tr className="align-top transition-colors [&:hover>td]:bg-muted/40 [&>td]:border-t [&>td]:border-border">
       <td className="py-2">
         <EditableCell
           value={biomarker.name}
