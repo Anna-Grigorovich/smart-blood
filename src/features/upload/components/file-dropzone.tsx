@@ -14,7 +14,7 @@ function rejectionMessage(rejection: FileRejection): string {
   const first = rejection.errors[0];
   switch (first?.code) {
     case ErrorCode.FileInvalidType:
-      return "That file type isn't supported. Use PDF, PNG, JPEG, or CSV.";
+      return "That file type isn't supported. Use PDF, JPG, PNG, WEBP, HEIC, or CSV.";
     case ErrorCode.FileTooLarge:
       return `File is too large. Max ${MAX_FILE_BYTES / (1024 * 1024)} MB.`;
     case ErrorCode.TooManyFiles:
@@ -119,7 +119,7 @@ export function FileDropzone({ onFileSelected, disabled }: FileDropzoneProps) {
             >
               browse
             </button>
-            . PDF, PNG, JPEG, or CSV — up to {MAX_FILE_BYTES / (1024 * 1024)} MB.
+. PDF, image (JPG, PNG, WEBP, HEIC), or CSV — up to {MAX_FILE_BYTES / (1024 * 1024)} MB. Phone photos work directly.
           </p>
         </div>
       </div>

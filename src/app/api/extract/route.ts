@@ -5,7 +5,7 @@ import {
   type GeminiErrorCause,
 } from "@/features/upload/lib/gemini-extractor";
 import { parseBiomarkerCsv } from "@/features/upload/lib/csv-parser";
-import { classifyFile, validateFile } from "@/features/upload/lib/file-validation";
+import { classifyFile, isHeicLikeMimeType, validateFile } from "@/features/upload/lib/file-validation";
 import {
   extractionResponseSchema,
   type ExtractionResponse,
@@ -139,6 +139,21 @@ export async function POST(request: NextRequest) {
   } catch (err) {
     if (err instanceof GeminiExtractionError) {
       console.error("[extract]", err.cause, err.message, err.detail);
+
+      // HEIC/HEIF files rely on Gemini's server-side decoder. If Gemini
+      // returns *any* failure on these formats, surface a focused 415 so
+      // the user can fall back to a JPG/PNG without confusion.
+      if (
+        isHeicLikeMimeType(file.type) &&
+        (err.cause === "GEMINI_FAILURE" || err.cause === "GEMINI_INVALID_OUTPUT")
+      ) {
+        return errorResponse(415, {
+          code: "HEIC_NOT_DECODED",
+          error:
+            "HEIC format temporarily unavailable. Please convert to JPG or PNG and try again.",
+        });
+      }
+
       const { status, error } = mapGeminiError(err.cause);
       return errorResponse(status, { code: err.cause, error });
     }

@@ -12,15 +12,21 @@ function makeFile(opts: { name?: string; type: string; size: number }): File {
 }
 
 describe("isAcceptedMimeType", () => {
-  it("accepts PDF, PNG, JPEG, CSV", () => {
+  it("accepts PDF, JPG, PNG, WEBP, HEIC, HEIF, CSV", () => {
     expect(isAcceptedMimeType("application/pdf")).toBe(true);
     expect(isAcceptedMimeType("image/png")).toBe(true);
     expect(isAcceptedMimeType("image/jpeg")).toBe(true);
+    expect(isAcceptedMimeType("image/webp")).toBe(true);
+    expect(isAcceptedMimeType("image/heic")).toBe(true);
+    expect(isAcceptedMimeType("image/heif")).toBe(true);
     expect(isAcceptedMimeType("text/csv")).toBe(true);
   });
 
-  it("rejects everything else", () => {
+  it("rejects unsupported image types and everything else", () => {
     expect(isAcceptedMimeType("image/gif")).toBe(false);
+    expect(isAcceptedMimeType("image/bmp")).toBe(false);
+    expect(isAcceptedMimeType("image/tiff")).toBe(false);
+    expect(isAcceptedMimeType("video/mp4")).toBe(false);
     expect(isAcceptedMimeType("application/octet-stream")).toBe(false);
     expect(isAcceptedMimeType("")).toBe(false);
   });
@@ -31,8 +37,12 @@ describe("classifyFile", () => {
     expect(classifyFile("application/pdf")).toBe("pdf");
     expect(classifyFile("image/png")).toBe("image");
     expect(classifyFile("image/jpeg")).toBe("image");
+    expect(classifyFile("image/webp")).toBe("image");
+    expect(classifyFile("image/heic")).toBe("image");
+    expect(classifyFile("image/heif")).toBe("image");
     expect(classifyFile("text/csv")).toBe("csv");
     expect(classifyFile("video/mp4")).toBeNull();
+    expect(classifyFile("image/gif")).toBeNull();
   });
 });
 
@@ -63,5 +73,21 @@ describe("validateFile", () => {
   it("returns null for a CSV right at the limit", () => {
     const file = makeFile({ type: "text/csv", size: MAX_FILE_BYTES });
     expect(validateFile(file)).toBeNull();
+  });
+
+  it.each([
+    "image/webp",
+    "image/heic",
+    "image/heif",
+  ])("accepts %s under the limit", (mime) => {
+    const file = makeFile({ type: mime, size: 200_000 });
+    expect(validateFile(file)).toBeNull();
+  });
+
+  it("rejects unsupported image formats with INVALID_FILE_TYPE", () => {
+    for (const mime of ["image/bmp", "image/tiff", "image/gif", "video/mp4"]) {
+      const file = makeFile({ type: mime, size: 1024 });
+      expect(validateFile(file)?.code).toBe("INVALID_FILE_TYPE");
+    }
   });
 });

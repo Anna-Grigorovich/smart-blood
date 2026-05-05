@@ -54,6 +54,16 @@ src/
 
 **Key principle:** components never touch Dexie directly — everything goes through a repository (`bloodTestRepository`, `chatRepository`). AI calls live behind `/api/*` routes so the API key never enters the client bundle.
 
+## Supported file formats
+
+Smart Blood accepts:
+
+- **PDF** — typical lab report exports.
+- **Images** — JPG, PNG, WEBP, HEIC, HEIF. iPhone HEIC photos work directly with no client-side conversion.
+- **CSV** — for structured imports. Header row required: `name,value,unit,reference_min,reference_max` (the last two columns are optional).
+
+Behind the scenes, image and PDF files are sent as `inlineData` (base64) to Google's Gemini 2.5 Flash vision model, which natively decodes every supported format on its end. If Gemini fails to decode a HEIC for any reason the API returns a focused 415 error nudging the user to try a JPG or PNG.
+
 ## Roadmap
 
 The foundation in this commit is intentionally a skeleton. The features themselves arrive in subsequent phases:
