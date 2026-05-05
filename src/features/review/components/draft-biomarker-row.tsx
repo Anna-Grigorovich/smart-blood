@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { StatusPill } from "@/features/review/components/status-pill";
 import { computeStatus } from "@/shared/lib/biomarker-status";
@@ -30,13 +30,34 @@ function parseOptionalNumber(s: string): number | undefined {
   return Number.isFinite(n) ? n : undefined;
 }
 
+function isDraftReady(d: Draft): boolean {
+  return (
+    d.name.trim().length > 0 &&
+    d.unit.trim().length > 0 &&
+    parseOptionalNumber(d.value) !== undefined
+  );
+}
+
+function isDraftEmpty(d: Draft): boolean {
+  return !d.name && !d.value && !d.unit && !d.min && !d.max;
+}
+
 export function DraftBiomarkerRow({ testId, onDismiss }: DraftBiomarkerRowProps) {
   const [draft, setDraft] = useState<Draft>(EMPTY);
   const rowRef = useRef<HTMLTableRowElement>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
+  const valueInputRef = useRef<HTMLInputElement>(null);
+  const unitInputRef = useRef<HTMLInputElement>(null);
+  const draftRef = useRef<Draft>(EMPTY);
   const savedRef = useRef(false);
 
-  // Auto-focus the first cell when the draft row mounts.
+  // Mirror current draft into a ref so commit handlers always see the latest
+  // values regardless of when their closure was created.
+  useEffect(() => {
+    draftRef.current = draft;
+  }, [draft]);
+
+  // Auto-focus the first cell on mount.
   useEffect(() => {
     nameInputRef.current?.focus();
   }, []);
@@ -44,82 +65,104 @@ export function DraftBiomarkerRow({ testId, onDismiss }: DraftBiomarkerRowProps)
   const valueParsed = parseOptionalNumber(draft.value);
   const minParsed = parseOptionalNumber(draft.min);
   const maxParsed = parseOptionalNumber(draft.max);
-
-  const isComplete =
-    draft.name.trim().length > 0 &&
-    draft.unit.trim().length > 0 &&
-    valueParsed !== undefined;
-
-  const isEmpty =
-    !draft.name && !draft.value && !draft.unit && !draft.min && !draft.max;
-
   const previewStatus =
     valueParsed !== undefined ? computeStatus(valueParsed, minParsed, maxParsed) : null;
 
-  // Click-outside: commit if complete, dismiss if empty, else stay.
+  const tryCommit = useCallback((): boolean => {
+    if (savedRef.current) return false;
+    const d = draftRef.current;
+    const value = parseOptionalNumber(d.value);
+    if (!d.name.trim() || !d.unit.trim() || value === undefined) return false;
+
+    const min = parseOptionalNumber(d.min);
+    const max = parseOptionalNumber(d.max);
+
+    savedRef.current = true;
+    const biomarker: Biomarker = {
+      id: crypto.randomUUID(),
+      testId,
+      name: d.name.trim(),
+      value,
+      unit: d.unit.trim(),
+      referenceMin: min,
+      referenceMax: max,
+      status: computeStatus(value, min, max),
+      confidence: "high",
+      userVerified: true,
+    };
+    void bloodTestRepository.addBiomarker(biomarker).then(onDismiss);
+    return true;
+  }, [onDismiss, testId]);
+
+  const tryDismissIfEmpty = useCallback((): boolean => {
+    if (savedRef.current) return false;
+    if (isDraftEmpty(draftRef.current)) {
+      onDismiss();
+      return true;
+    }
+    return false;
+  }, [onDismiss]);
+
+  // Click-outside the row → commit if ready, dismiss if empty, otherwise stay.
   useEffect(() => {
-    const handleClick = (e: MouseEvent) => {
+    const handler = (e: MouseEvent) => {
       if (savedRef.current) return;
       if (rowRef.current && !rowRef.current.contains(e.target as Node)) {
-        if (isComplete && valueParsed !== undefined) {
-          savedRef.current = true;
-          const biomarker: Biomarker = {
-            id: crypto.randomUUID(),
-            testId,
-            name: draft.name.trim(),
-            value: valueParsed,
-            unit: draft.unit.trim(),
-            referenceMin: minParsed,
-            referenceMax: maxParsed,
-            status: computeStatus(valueParsed, minParsed, maxParsed),
-            confidence: "high",
-            userVerified: true,
-          };
-          void bloodTestRepository.addBiomarker(biomarker).then(onDismiss);
-        } else if (isEmpty) {
-          onDismiss();
-        }
-        // partial draft → keep editing
+        if (!tryCommit()) tryDismissIfEmpty();
       }
     };
-    document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
-  }, [
-    draft.name,
-    draft.unit,
-    isComplete,
-    isEmpty,
-    valueParsed,
-    minParsed,
-    maxParsed,
-    onDismiss,
-    testId,
-  ]);
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [tryCommit, tryDismissIfEmpty]);
 
+  // Keyboard: Esc dismisses; Enter commits (or jumps to first empty required).
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Escape") {
       e.preventDefault();
       onDismiss();
-    } else if (e.key === "Enter" && isComplete) {
-      e.preventDefault();
-      // Trigger blur to fire click-outside save path consistently.
-      (e.target as HTMLInputElement).blur();
-      // Also dispatch a click outside the row to satisfy listeners.
-      document.body.click?.();
+      return;
     }
+    if (e.key === "Enter") {
+      e.preventDefault();
+      if (tryCommit()) return;
+      // Jump to the first missing required field.
+      const d = draftRef.current;
+      if (!d.name.trim()) nameInputRef.current?.focus();
+      else if (parseOptionalNumber(d.value) === undefined)
+        valueInputRef.current?.focus();
+      else if (!d.unit.trim()) unitInputRef.current?.focus();
+    }
+  };
+
+  // Focus-out from the row entirely (relatedTarget outside the row) →
+  // also try to commit. This is the most reliable signal across input layouts.
+  const handleRowBlur = (e: React.FocusEvent<HTMLTableRowElement>) => {
+    if (savedRef.current) return;
+    const next = e.relatedTarget as Node | null;
+    if (next && rowRef.current?.contains(next)) return; // moving within the row
+    // Defer one tick so any pending input onChange settles into state.
+    setTimeout(() => {
+      if (savedRef.current) return;
+      if (!tryCommit()) tryDismissIfEmpty();
+    }, 0);
   };
 
   const update = <K extends keyof Draft>(key: K, val: string) => {
     setDraft((d) => ({ ...d, [key]: val }));
   };
 
+  // The status preview should appear as soon as a parseable value exists.
+  const showStatus =
+    isDraftReady(draft) && previewStatus && previewStatus !== "unknown";
+
   return (
     <tr
       ref={rowRef}
+      onBlur={handleRowBlur}
       className="align-top transition-colors [&>td]:border-t [&>td]:border-border [&>td]:bg-accent/[0.04] [&:hover>td]:bg-accent/[0.07]"
       aria-label="New biomarker draft row"
     >
-      <td className="py-2">
+      <td className="py-2 first:pl-6 last:pr-6">
         <input
           ref={nameInputRef}
           type="text"
@@ -131,8 +174,9 @@ export function DraftBiomarkerRow({ testId, onDismiss }: DraftBiomarkerRowProps)
           className="editable-input"
         />
       </td>
-      <td className="py-2 font-mono text-sm tabular-nums">
+      <td className="py-2 font-mono text-sm tabular-nums first:pl-6 last:pr-6">
         <input
+          ref={valueInputRef}
           type="number"
           inputMode="decimal"
           step="any"
@@ -144,8 +188,9 @@ export function DraftBiomarkerRow({ testId, onDismiss }: DraftBiomarkerRowProps)
           className="editable-input text-right"
         />
       </td>
-      <td className="py-2 font-mono text-sm">
+      <td className="py-2 font-mono text-sm first:pl-6 last:pr-6">
         <input
+          ref={unitInputRef}
           type="text"
           value={draft.unit}
           onChange={(e) => update("unit", e.target.value)}
@@ -155,7 +200,7 @@ export function DraftBiomarkerRow({ testId, onDismiss }: DraftBiomarkerRowProps)
           className="editable-input"
         />
       </td>
-      <td className="py-2 font-mono text-sm tabular-nums">
+      <td className="py-2 font-mono text-sm tabular-nums first:pl-6 last:pr-6">
         <div className="flex w-full items-center gap-1.5">
           <input
             type="number"
@@ -182,13 +227,11 @@ export function DraftBiomarkerRow({ testId, onDismiss }: DraftBiomarkerRowProps)
           />
         </div>
       </td>
-      <td className="py-2">
-        {previewStatus && previewStatus !== "unknown" ? (
-          <StatusPill status={previewStatus} />
-        ) : null}
+      <td className="py-2 first:pl-6 last:pr-6">
+        {showStatus ? <StatusPill status={previewStatus} /> : null}
       </td>
-      <td className="py-2" />
-      <td className="py-2 text-right">
+      <td className="py-2 first:pl-6 last:pr-6" />
+      <td className="py-2 text-right first:pl-6 last:pr-6">
         <button
           type="button"
           onClick={onDismiss}
