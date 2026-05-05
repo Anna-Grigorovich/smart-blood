@@ -66,3 +66,33 @@ export const useHistoryPreferences = create<HistoryPreferencesState>((set) => ({
   toggleSort: () =>
     set((state) => ({ sort: state.sort === "newest" ? "oldest" : "newest" })),
 }));
+
+interface TrendsPreferencesState {
+  /**
+   * Selected biomarker keys, where each key is `${name}\0${unit}` (see
+   * trackedKey helper). Stored in a Set for O(1) lookups; React doesn't
+   * track Set mutations, so we always replace with a new Set on writes.
+   */
+  selected: Set<string>;
+  toggle: (key: string) => void;
+  setSelected: (keys: Iterable<string>) => void;
+  clear: () => void;
+  /** Search filter applied to the selector list. */
+  search: string;
+  setSearch: (search: string) => void;
+}
+
+export const useTrendsPreferences = create<TrendsPreferencesState>((set) => ({
+  selected: new Set<string>(),
+  toggle: (key) =>
+    set((state) => {
+      const next = new Set(state.selected);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return { selected: next };
+    }),
+  setSelected: (keys) => set({ selected: new Set(keys) }),
+  clear: () => set({ selected: new Set() }),
+  search: "",
+  setSearch: (search) => set({ search }),
+}));
