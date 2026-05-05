@@ -139,8 +139,16 @@ export function ChatFlow() {
               />
             ) : (
               <>
-                {messages.map((m) => (
-                  <ChatMessage key={m.id} message={m} />
+                {messages.map((m, i) => (
+                  <ChatMessage
+                    key={m.id}
+                    message={m}
+                    pendingLabel={
+                      i === messages.length - 1 && status === "retrying"
+                        ? "Service is busy, retrying…"
+                        : undefined
+                    }
+                  />
                 ))}
               </>
             )}

@@ -99,7 +99,7 @@ export const useTrendsPreferences = create<TrendsPreferencesState>((set) => ({
 
 import type { ChatMessage } from "@/shared/types";
 
-export type ChatStatus = "idle" | "sending" | "streaming" | "error";
+export type ChatStatus = "idle" | "sending" | "streaming" | "retrying" | "error";
 
 interface ChatSessionState {
   messages: ChatMessage[];

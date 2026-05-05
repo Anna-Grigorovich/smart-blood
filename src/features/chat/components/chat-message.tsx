@@ -76,9 +76,11 @@ const markdownComponents: Components = {
 
 interface ChatMessageProps {
   message: ChatMessageType;
+  /** Inline note shown beside the typing indicator while the message is empty. */
+  pendingLabel?: string;
 }
 
-export function ChatMessage({ message }: ChatMessageProps) {
+export function ChatMessage({ message, pendingLabel }: ChatMessageProps) {
   const isUser = message.role === "user";
   const isPending = !isUser && message.content.length === 0;
 
@@ -97,7 +99,14 @@ export function ChatMessage({ message }: ChatMessageProps) {
         ) : (
           <div className="space-y-3 text-body text-foreground">
             {isPending ? (
-              <TypingIndicator />
+              <div className="flex items-center gap-3">
+                <TypingIndicator />
+                {pendingLabel ? (
+                  <span className="text-small italic text-muted-foreground">
+                    {pendingLabel}
+                  </span>
+                ) : null}
+              </div>
             ) : (
               <ReactMarkdown components={markdownComponents}>
                 {message.content}

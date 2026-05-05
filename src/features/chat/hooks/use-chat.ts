@@ -20,6 +20,25 @@ async function loadContext(): Promise<ChatContextInput> {
   return { tests, biomarkers };
 }
 
+/** Resolves after `ms`, or rejects with AbortError if the signal fires first. */
+function delay(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal.aborted) {
+      reject(new DOMException("aborted", "AbortError"));
+      return;
+    }
+    const id = setTimeout(() => {
+      signal.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    function onAbort() {
+      clearTimeout(id);
+      reject(new DOMException("aborted", "AbortError"));
+    }
+    signal.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
 export function useChat() {
   const messages = useChatStore((s) => s.messages);
   const status = useChatStore((s) => s.status);
@@ -85,16 +104,71 @@ export function useChat() {
         const requestMessages = conversation
           .filter((m, i, arr) => !(m.role === "assistant" && i === arr.length - 1 && m.content === ""));
 
-        const res = await fetch("/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages: requestMessages, context }),
-          signal: controller.signal,
-        });
+        const requestBody = JSON.stringify({ messages: requestMessages, context });
 
-        if (!res.ok || !res.body) {
-          const body = (await res.json().catch(() => ({}))) as ApiErrorBody;
-          throw new Error(body.error ?? `Request failed (${res.status})`);
+        // Up to 3 attempts: initial + 2 retries with 1s, 3s backoff. We only
+        // retry transient failures (HTTP 503 / 429 / network errors).
+        const RETRY_DELAYS_MS = [1000, 3000];
+        let res: Response | null = null;
+        let lastError: Error | null = null;
+
+        for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt += 1) {
+          if (controller.signal.aborted) {
+            throw new DOMException("aborted", "AbortError");
+          }
+          if (attempt > 0) {
+            setStatus("retrying");
+            try {
+              await delay(RETRY_DELAYS_MS[attempt - 1], controller.signal);
+            } catch (delayErr) {
+              throw delayErr;
+            }
+            setStatus("sending");
+          }
+
+          let attemptError: Error | null = null;
+          let attemptTransient = false;
+
+          try {
+            const r = await fetch("/api/chat", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: requestBody,
+              signal: controller.signal,
+            });
+            if (r.ok && r.body) {
+              res = r;
+              break;
+            }
+            const body = (await r.json().catch(() => ({}))) as ApiErrorBody;
+            attemptError = new Error(
+              body.error ?? `Request failed (${r.status})`,
+            );
+            attemptTransient = r.status === 503 || r.status === 429;
+          } catch (fetchErr) {
+            if (
+              fetchErr instanceof DOMException &&
+              fetchErr.name === "AbortError"
+            ) {
+              throw fetchErr;
+            }
+            // Network/connection failures are treated as transient.
+            attemptError =
+              fetchErr instanceof Error
+                ? fetchErr
+                : new Error("Network request failed.");
+            attemptTransient = true;
+          }
+
+          lastError = attemptError;
+          if (!attemptTransient || attempt === RETRY_DELAYS_MS.length) {
+            throw attemptError;
+          }
+          // else: loop continues with backoff
+        }
+
+        if (!res || !res.body) {
+          throw lastError ?? new Error("No response from chat service.");
         }
 
         setStatus("streaming");
