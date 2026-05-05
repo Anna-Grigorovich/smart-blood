@@ -12,13 +12,33 @@ interface BiomarkerTableProps {
   biomarkers: Biomarker[];
 }
 
+/**
+ * Column widths sum to 100%. Combined with `table-fixed` on the <table>,
+ * this prevents cells from resizing when a static value is swapped for an
+ * editable <input> (which otherwise carries a non-zero intrinsic min-width).
+ */
+function ColumnLayout() {
+  return (
+    <colgroup>
+      <col style={{ width: "25%" }} />
+      <col style={{ width: "10%" }} />
+      <col style={{ width: "12%" }} />
+      <col style={{ width: "20%" }} />
+      <col style={{ width: "12%" }} />
+      <col style={{ width: "13%" }} />
+      <col style={{ width: "8%" }} />
+    </colgroup>
+  );
+}
+
 export function BiomarkerTable({ testId, biomarkers }: BiomarkerTableProps) {
   const [drafting, setDrafting] = useState(false);
 
   return (
     <div className="space-y-4">
       <div className="overflow-x-auto rounded-md border border-border bg-surface">
-        <table className="w-full text-left">
+        <table className="w-full table-fixed text-left">
+          <ColumnLayout />
           <thead>
             <tr className="text-caption text-[0.7rem] uppercase tracking-[0.1em] text-muted-foreground">
               <th className="px-2 py-3 font-medium">Name</th>

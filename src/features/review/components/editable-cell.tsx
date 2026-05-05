@@ -105,7 +105,7 @@ export function EditableCell({
       onClick={startEdit}
       aria-label={`Edit ${ariaLabel}`}
       className={cn(
-        "block h-8 w-full rounded-sm px-2 text-left transition-colors hover:bg-muted",
+        "block h-8 w-full cursor-text truncate rounded-sm px-2 text-left",
         align === "right" && "text-right",
         !value && "text-muted-foreground",
         className,

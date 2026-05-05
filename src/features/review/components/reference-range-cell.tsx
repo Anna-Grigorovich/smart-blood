@@ -140,7 +140,7 @@ export function ReferenceRangeCell({
       aria-label="Edit reference range"
       title={title}
       className={cn(
-        "block h-8 w-full rounded-sm px-2 text-left transition-colors hover:bg-muted",
+        "block h-8 w-full cursor-text truncate rounded-sm px-2 text-left",
         muted && "text-muted-foreground",
       )}
     >

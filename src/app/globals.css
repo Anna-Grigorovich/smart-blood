@@ -265,7 +265,13 @@
     background: transparent;
     border: 0;
     outline: 0;
+    box-sizing: border-box;
     width: 100%;
+    max-width: 100%;
+    /* Override browsers' intrinsic min-width for <input type="number">
+       (derived from the `size` attribute) so the input never pushes its
+       parent <td> wider than the static cell text it replaces. */
+    min-width: 0;
     height: 2rem;
     padding: 0 0.5rem;
     border-radius: 0.125rem;

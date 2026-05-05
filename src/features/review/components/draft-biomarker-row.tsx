@@ -116,7 +116,7 @@ export function DraftBiomarkerRow({ testId, onDismiss }: DraftBiomarkerRowProps)
   return (
     <tr
       ref={rowRef}
-      className="border-t border-border bg-accent/[0.025] align-top"
+      className="border-t border-border bg-accent/[0.04] align-top transition-colors hover:bg-accent/[0.07]"
       aria-label="New biomarker draft row"
     >
       <td className="py-2">
