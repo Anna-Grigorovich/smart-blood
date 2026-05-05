@@ -96,3 +96,49 @@ export const useTrendsPreferences = create<TrendsPreferencesState>((set) => ({
   search: "",
   setSearch: (search) => set({ search }),
 }));
+
+import type { ChatMessage } from "@/shared/types";
+
+export type ChatStatus = "idle" | "sending" | "streaming" | "error";
+
+interface ChatSessionState {
+  messages: ChatMessage[];
+  status: ChatStatus;
+  error: string | null;
+  /** Set during streaming so the UI can offer a Stop button. */
+  abort: AbortController | null;
+  setMessages: (messages: ChatMessage[]) => void;
+  appendMessage: (message: ChatMessage) => void;
+  /** Replaces the last assistant message's content (used while streaming). */
+  patchLastAssistant: (content: string) => void;
+  setStatus: (status: ChatStatus) => void;
+  setError: (error: string | null) => void;
+  setAbort: (abort: AbortController | null) => void;
+  reset: () => void;
+}
+
+export const useChatStore = create<ChatSessionState>((set) => ({
+  messages: [],
+  status: "idle",
+  error: null,
+  abort: null,
+  setMessages: (messages) => set({ messages }),
+  appendMessage: (message) =>
+    set((state) => ({ messages: [...state.messages, message] })),
+  patchLastAssistant: (content) =>
+    set((state) => {
+      const messages = [...state.messages];
+      for (let i = messages.length - 1; i >= 0; i -= 1) {
+        if (messages[i].role === "assistant") {
+          messages[i] = { ...messages[i], content };
+          break;
+        }
+      }
+      return { messages };
+    }),
+  setStatus: (status) => set({ status }),
+  setError: (error) => set({ error }),
+  setAbort: (abort) => set({ abort }),
+  reset: () =>
+    set({ messages: [], status: "idle", error: null, abort: null }),
+}));
