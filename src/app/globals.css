@@ -265,6 +265,9 @@
     background: transparent;
     border: 0;
     outline: 0;
+    /* Browsers (Chrome/Safari especially) add a small default margin to
+       form inputs that pushes the text past its parent's padding edge. */
+    margin: 0;
     box-sizing: border-box;
     width: 100%;
     max-width: 100%;
