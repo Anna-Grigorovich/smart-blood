@@ -285,7 +285,7 @@
     /* Inset (not outset) so the ring is always contained within the input's
        layout box. An outset shadow can spill across cell boundaries in
        fixed-width tables and read as a layout shift. */
-    box-shadow: inset 0 0 0 1.5px color-mix(in oklch, var(--accent) 55%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--accent) 55%, transparent);
   }
   .editable-input::placeholder {
     color: var(--muted-foreground);

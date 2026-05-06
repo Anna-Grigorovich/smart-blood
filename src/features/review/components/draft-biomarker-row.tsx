@@ -134,16 +134,18 @@ export function DraftBiomarkerRow({ testId, onDismiss }: DraftBiomarkerRowProps)
     }
   };
 
-  // Focus-out from the row entirely (relatedTarget outside the row) →
-  // also try to commit. This is the most reliable signal across input layouts.
+  // Focus-out from the row entirely. relatedTarget is null when focus moves to
+  // a non-focusable target (page padding, body) — treat that as "outside" too,
+  // otherwise clicking on empty page area after editing min/max would no-op.
   const handleRowBlur = (e: React.FocusEvent<HTMLTableRowElement>) => {
     if (savedRef.current) return;
     const next = e.relatedTarget as Node | null;
-    if (next && rowRef.current?.contains(next)) return; // moving within the row
+    const movedOutside = !next || !e.currentTarget.contains(next);
+    if (!movedOutside) return;
     // Defer one tick so any pending input onChange settles into state.
     setTimeout(() => {
       if (savedRef.current) return;
-      if (!tryCommit()) tryDismissIfEmpty();
+      tryCommit();
     }, 0);
   };
 
