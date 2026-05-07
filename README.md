@@ -2,8 +2,8 @@
 
 > AI-powered blood test tracking with extraction, trends, and conversational analysis.
 
-- **Live demo:** _[Vercel URL — pending deploy]_
-- **Repo:** _[GitHub URL — pending push]_
+- **Repo:** <https://github.com/Anna-Grigorovich/smart-blood>
+- **Live demo:** _pending Vercel deploy_
 
 Smart Blood is a single-user front-end MVP for a longevity product. Users upload blood-test results (PDF, image, or CSV), Google Gemini 2.5 Flash extracts the biomarkers, the user reviews and corrects the values inline, watches them trend over time, and asks an AI assistant questions grounded in their own history. Everything is stored locally in the browser — no backend, no auth.
 
