@@ -79,8 +79,13 @@ export function ReferenceRangeCell({
   };
 
   if (editing) {
+    // Visual parity with the static "min – max" button: wrapper carries px-2
+    // so the leading digit sits at the same 8px offset from the cell edge as
+    // the static text. Inputs drop their own px-2 (`!px-0`) and use text-left
+    // so the min value hugs the wrapper's left padding — no rightward jump on
+    // focus.
     return (
-      <div ref={wrapRef} className="flex w-full items-center gap-1.5">
+      <div ref={wrapRef} className="flex w-full items-center gap-1 px-2">
         <input
           ref={minInputRef}
           type="number"
@@ -94,7 +99,7 @@ export function ReferenceRangeCell({
           onKeyDown={handleKeyDown}
           aria-label="Reference minimum"
           placeholder="min"
-          className="editable-input min-w-0 flex-1 text-right tabular-nums"
+          className="editable-input min-w-0 flex-1 !px-0 text-left tabular-nums"
         />
         <span className="shrink-0 text-muted-foreground">–</span>
         <input
@@ -109,7 +114,7 @@ export function ReferenceRangeCell({
           onKeyDown={handleKeyDown}
           aria-label="Reference maximum"
           placeholder="max"
-          className="editable-input min-w-0 flex-1 text-right tabular-nums"
+          className="editable-input min-w-0 flex-1 !px-0 text-left tabular-nums"
         />
       </div>
     );
@@ -118,12 +123,30 @@ export function ReferenceRangeCell({
   const hasMin = min !== undefined && min !== null && Number.isFinite(min);
   const hasMax = max !== undefined && max !== null && Number.isFinite(max);
 
+  // When both bounds are present we render the same flex layout (px-2 wrapper,
+  // flex-1 slots, dash separator, gap-1) used in edit mode. That guarantees
+  // the digit positions don't shift on focus — otherwise the static
+  // "min – max" text-run is ~50 px wide while two flex-1 inputs each take
+  // half the cell, pushing "max" rightward by ~30 px.
+  if (hasMin && hasMax) {
+    return (
+      <button
+        type="button"
+        onClick={() => setEditing(true)}
+        aria-label="Edit reference range"
+        className="flex h-8 w-full cursor-text items-center gap-1 rounded-sm px-2 text-left"
+      >
+        <span className="min-w-0 flex-1 truncate tabular-nums">{min}</span>
+        <span className="shrink-0 text-muted-foreground">–</span>
+        <span className="min-w-0 flex-1 truncate tabular-nums">{max}</span>
+      </button>
+    );
+  }
+
   let display: string;
   let title: string | undefined;
   let muted = false;
-  if (hasMin && hasMax) {
-    display = `${min} – ${max}`;
-  } else if (hasMin) {
+  if (hasMin) {
     display = `≥ ${min}`;
   } else if (hasMax) {
     display = `≤ ${max}`;
