@@ -21,9 +21,9 @@ export async function POST(request: NextRequest) {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) {
     return errorResponse(503, {
-      code: "KEY_NOT_CONFIGURED",
+      code: "MISSING_API_KEY",
       error:
-        "GEMINI_API_KEY not configured. Add it to .env.local and restart dev server.",
+        "GEMINI_API_KEY not configured. Add it to your environment and restart.",
     });
   }
 

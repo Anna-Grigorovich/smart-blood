@@ -52,60 +52,57 @@ export function ChatFlow() {
 
   if (isLoadingData) {
     return (
-      <>
-        <PageHeader
-          eyebrow="Step 05"
-          title="Ask about your data"
-          subtitle="Your test history is the context. Ask anything."
-        />
-      </>
+      <PageHeader
+        eyebrow="Step 05"
+        title="Ask about your data"
+        subtitle="Your test history is the context. Ask anything."
+      />
     );
   }
 
   const hasNoTests = counts.tests === 0;
 
+  const headerActions =
+    messages.length === 0 ? null : confirmClear ? (
+      <div className="flex items-center gap-2">
+        <span className="text-small text-muted-foreground">Clear all messages?</span>
+        <button
+          type="button"
+          onClick={async () => {
+            await clear();
+            setConfirmClear(false);
+          }}
+          className="inline-flex h-9 items-center rounded-md px-3 text-sm font-medium text-status-high transition-colors hover:bg-status-high-bg"
+        >
+          Yes, clear
+        </button>
+        <button
+          type="button"
+          onClick={() => setConfirmClear(false)}
+          className="inline-flex h-9 items-center rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+        >
+          Cancel
+        </button>
+      </div>
+    ) : (
+      <button
+        type="button"
+        onClick={() => setConfirmClear(true)}
+        className="inline-flex h-9 items-center gap-2 rounded-md px-3 text-caption text-[0.7rem] font-medium uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <Eraser size={12} strokeWidth={1.5} />
+        Clear conversation
+      </button>
+    );
+
   return (
     <>
-      <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
-        <PageHeader
-          eyebrow="Step 05"
-          title="Ask about your data"
-          subtitle="Your test history is the context. Ask anything."
-        />
-        {messages.length > 0 ? (
-          confirmClear ? (
-            <div className="flex items-center gap-2 pt-2">
-              <span className="text-small text-muted-foreground">Clear all messages?</span>
-              <button
-                type="button"
-                onClick={async () => {
-                  await clear();
-                  setConfirmClear(false);
-                }}
-                className="inline-flex h-9 items-center rounded-md px-3 text-sm font-medium text-status-high transition-colors hover:bg-status-high-bg"
-              >
-                Yes, clear
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmClear(false)}
-                className="inline-flex h-9 items-center rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-              >
-                Cancel
-              </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setConfirmClear(true)}
-              className="inline-flex h-9 items-center gap-2 self-start rounded-md px-3 text-caption text-[0.7rem] font-medium uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <Eraser size={12} strokeWidth={1.5} />
-              Clear conversation
-            </button>
-          )
-        ) : null}
-      </div>
+      <PageHeader
+        eyebrow="Step 05"
+        title="Ask about your data"
+        subtitle="Your test history is the context. Ask anything."
+        actions={headerActions}
+      />
 
       {hasNoTests ? (
         <EmptyState
