@@ -19,8 +19,16 @@ export function ReviewFlow({ testId }: ReviewFlowProps) {
 
   // useLiveQuery returns undefined while loading, then the value (which can
   // also be undefined if the row genuinely doesn't exist). We need both signals.
+  // Sort by createdAt so newly-added biomarkers append to the end of the
+  // table; rows persisted before createdAt existed (?? 0) sort first while
+  // preserving their relative Dexie order.
   const biomarkers = useLiveQuery(
-    () => db.biomarkers.where("testId").equals(testId).toArray(),
+    () =>
+      db.biomarkers
+        .where("testId")
+        .equals(testId)
+        .toArray()
+        .then((rows) => rows.sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0))),
     [testId],
   );
 

@@ -26,6 +26,12 @@ export interface Biomarker {
   status: BiomarkerStatus;
   confidence: BiomarkerConfidence;
   userVerified: boolean;
+  /**
+   * Epoch ms recorded when the biomarker entered storage. Optional for
+   * backwards compatibility with rows persisted before this field existed —
+   * those sort to the top via the `?? 0` fallback in queries.
+   */
+  createdAt?: number;
 }
 
 export interface ChatMessage {

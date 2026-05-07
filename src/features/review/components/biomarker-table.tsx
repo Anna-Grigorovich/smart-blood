@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { BiomarkerRow } from "@/features/review/components/biomarker-row";
-import { DraftBiomarkerRow } from "@/features/review/components/draft-biomarker-row";
+import { AddBiomarkerDialog } from "@/features/review/components/add-biomarker-dialog";
 import { cn } from "@/shared/lib/utils";
 import type { Biomarker } from "@/shared/types";
 
@@ -32,7 +32,7 @@ function ColumnLayout() {
 }
 
 export function BiomarkerTable({ testId, biomarkers }: BiomarkerTableProps) {
-  const [drafting, setDrafting] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState(false);
 
   return (
     <div className="space-y-4">
@@ -51,7 +51,7 @@ export function BiomarkerTable({ testId, biomarkers }: BiomarkerTableProps) {
             </tr>
           </thead>
           <tbody>
-            {biomarkers.length === 0 && !drafting ? (
+            {biomarkers.length === 0 ? (
               <tr>
                 <td colSpan={7} className="px-6 py-12 text-center">
                   <p className="text-body text-muted-foreground">
@@ -62,33 +62,27 @@ export function BiomarkerTable({ testId, biomarkers }: BiomarkerTableProps) {
             ) : (
               biomarkers.map((b) => <BiomarkerRow key={b.id} biomarker={b} />)
             )}
-            {drafting ? (
-              <DraftBiomarkerRow
-                testId={testId}
-                onDismiss={() => setDrafting(false)}
-              />
-            ) : null}
           </tbody>
         </table>
       </div>
-      {!drafting ? (
-        <button
-          type="button"
-          onClick={() => setDrafting(true)}
-          className={cn(
-            "inline-flex h-10 items-center gap-2 rounded-md border border-dashed border-border bg-surface px-4 text-sm font-medium text-muted-foreground",
-            "transition-colors hover:border-foreground/40 hover:text-foreground",
-          )}
-        >
-          <Plus size={14} strokeWidth={1.5} />
-          Add biomarker
-        </button>
-      ) : (
-        <p className="text-small text-muted-foreground">
-          Fill in name, value, and unit — we'll save it as soon as you click outside the row. Press
-          Esc to discard.
-        </p>
-      )}
+
+      <button
+        type="button"
+        onClick={() => setDialogOpen(true)}
+        className={cn(
+          "inline-flex h-10 items-center gap-2 rounded-md border border-dashed border-border bg-surface px-4 text-sm font-medium text-muted-foreground",
+          "transition-colors hover:border-foreground/40 hover:text-foreground",
+        )}
+      >
+        <Plus size={14} strokeWidth={1.5} />
+        Add biomarker
+      </button>
+
+      <AddBiomarkerDialog
+        testId={testId}
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+      />
     </div>
   );
 }

@@ -123,8 +123,12 @@ async function persistExtraction(params: {
   };
 
   const userVerifiedDefault = response.sourceFileType === "csv";
+  const baseTimestamp = Date.now();
 
-  const biomarkers: Biomarker[] = response.biomarkers.map((b) => ({
+  // Stagger createdAt by index so the table renders biomarkers in the order
+  // Gemini (or the CSV) returned them — typical lab reports list panels in
+  // a deliberate sequence (CBC, then metabolic, etc.).
+  const biomarkers: Biomarker[] = response.biomarkers.map((b, i) => ({
     id: crypto.randomUUID(),
     testId,
     name: b.name,
@@ -135,6 +139,7 @@ async function persistExtraction(params: {
     status: computeStatus(b.value, b.referenceMin, b.referenceMax),
     confidence: b.confidence,
     userVerified: userVerifiedDefault,
+    createdAt: baseTimestamp + i,
   }));
 
   await bloodTestRepository.create(test, biomarkers);

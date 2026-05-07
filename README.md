@@ -25,13 +25,13 @@ Get a free Gemini API key at <https://aistudio.google.com/apikey>. The free tier
 
 ### Scripts
 
-| Command            | Purpose                                |
-|--------------------|----------------------------------------|
-| `npm run dev`      | Start the Next.js dev server           |
-| `npm run build`    | Production build                       |
-| `npm run typecheck`| `tsc --noEmit`                         |
-| `npm test`         | Run the Vitest suite                   |
-| `npm run test:watch` | Vitest in watch mode                 |
+| Command              | Purpose                      |
+| -------------------- | ---------------------------- |
+| `npm run dev`        | Start the Next.js dev server |
+| `npm run build`      | Production build             |
+| `npm run typecheck`  | `tsc --noEmit`               |
+| `npm test`           | Run the Vitest suite         |
+| `npm run test:watch` | Vitest in watch mode         |
 
 ---
 
@@ -84,7 +84,7 @@ src/
 ├─ app/                  Next.js App Router pages and /api routes
 ├─ features/
 │  ├─ upload/            File dropzone, validation, /api/extract caller
-│  ├─ review/            Biomarker table, inline editing, draft row
+│  ├─ review/            Biomarker table, inline editing, add-biomarker dialog
 │  ├─ history/           Past tests list, breakdown stats, sort
 │  ├─ trends/            Recharts time-series + biomarker selector
 │  └─ chat/              Streaming chat UI, system prompt, retry logic
@@ -167,7 +167,7 @@ For this assignment, AI handled:
 
 **Prompt engineering for both AI integrations:**
 
-- _Extraction prompt_ — canonical biomarker name normalization, confidence thresholds, anti-hallucination rules, unit normalization, reference-range fallback rules. Iterated on real lab PDFs (English + Russian + iPhone HEIC photos).
+- _Extraction prompt_ — canonical biomarker name normalization, confidence thresholds, anti-hallucination rules, unit normalization, reference-range fallback rules. Iterated on real lab PDFs (English + iPhone HEIC photos, multiple lab formats).
 - _Chat system prompt_ — `<data>` tag structure, anti-hallucination ("if it's not in `<data>`, you don't know it"), medical-disclaimer constant (tested), boundary rules for refusing diagnostic language.
 
 **Medical safety logic:**
@@ -230,7 +230,7 @@ For this assignment, AI handled:
 
 ## Testing strategy
 
-**84 tests across 11 files** with Vitest + React Testing Library + jsdom + fake-indexeddb.
+**88 tests across 11 files** with Vitest + React Testing Library + jsdom + fake-indexeddb.
 
 Coverage areas:
 
