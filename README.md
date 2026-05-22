@@ -296,6 +296,3 @@ The Vercel free tier (Hobby) is sufficient for this MVP.
 
 ---
 
-## License
-
-MIT — see [LICENSE](./LICENSE) for details.
